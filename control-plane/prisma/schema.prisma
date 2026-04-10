@@ -1,0 +1,77 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tenant {
+  id              String        @id @default(uuid())
+  name            String
+  natsAccountPub  String        @unique // The NATS account public key associated with this tenant
+  natsAccountSeed String // The "Secret Seed" - Encrypted
+  natsAccountJwt  String // The JWT for the NATS account
+  // default tenant admin user
+  natsUserPub     String        @unique // The NATS user public key associated with this tenant
+  natsUserSeed    String // The "Secret Seed" - Encrypted
+  natsUserJwt     String // The JWT for the NATS user
+  apiKeyHash      String?
+  apiKeyPrefix    String?       @unique // first 8 chars for lookup
+  applications    Application[]
+  createdAt       DateTime      @default(now())
+}
+
+model Application {
+  id           String        @id @default(uuid())
+  name         String
+  tenantId     String
+  tenant       Tenant        @relation(fields: [tenantId], references: [id])
+  environments Environment[]
+  flags        FlagMeta[]
+}
+
+model Environment {
+  id            String      @id @default(uuid())
+  name          String // e.g., "Production"
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id])
+
+  natsUserPub  String @unique // The NATS user public key associated with this application
+  natsUserSeed String // The "Secret Seed" - Encrypted
+  natsUserJwt  String // The JWT for the NATS user
+
+  flagStates FlagState[]
+
+  @@unique([name, applicationId])
+}
+
+model FlagMeta {
+  id            String      @id @default(uuid())
+  key           String // e.g., "new-ui-enabled"
+  description   String?
+  type          String // e.g., "BOOLEAN", "JSON"
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id])
+
+  states FlagState[]
+
+  @@unique([key, applicationId])
+}
+
+model FlagState {
+  id      String  @id @default(uuid())
+  value   String // The actual value (serialized)
+  enabled Boolean @default(false)
+
+  envId       String
+  environment Environment @relation(fields: [envId], references: [id])
+
+  flagMetaId String
+  flagMeta   FlagMeta @relation(fields: [flagMetaId], references: [id])
+
+  @@index([envId])
+  @@index([flagMetaId])
+}
