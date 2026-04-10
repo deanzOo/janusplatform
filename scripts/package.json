@@ -1,0 +1,15 @@
+{
+  "name": "janus-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate-operator": "tsx generate-operator.ts"
+  },
+  "dependencies": {
+    "@nats-io/jwt": "0.0.11",
+    "@nats-io/nkeys": "^2.0.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.4"
+  }
+}
