@@ -1,0 +1,76 @@
+name: JanusPlatform
+services:
+  nats-1:
+    image: nats:latest
+    ports:
+      - "4222:4222" # Client connections
+      - "8222:8222" # HTTP monitoring
+    environment:
+      - NATS_NODE_NAME=nats-node-1
+    command: ["-c", "/etc/nats/nats-cluster.conf", "-js"]
+    volumes:
+      - ./nats-cluster.conf:/etc/nats/nats-cluster.conf:ro
+      - nats_data_1:/data
+      - nats_jwt_1:/etc/nats/jwt_cache
+    networks:
+      - nats
+
+  nats-2:
+    image: nats:latest
+    environment:
+      - NATS_NODE_NAME=nats-node-2
+    command: ["-c", "/etc/nats/nats-cluster.conf", "-js"]
+    volumes:
+      - ./nats-cluster.conf:/etc/nats/nats-cluster.conf:ro
+      - nats_data_2:/data
+      - nats_jwt_2:/etc/nats/jwt_cache
+    networks:
+      - nats
+
+  nats-3:
+    image: nats:latest
+    environment:
+      - NATS_NODE_NAME=nats-node-3
+    command: ["-c", "/etc/nats/nats-cluster.conf", "-js"]
+    volumes:
+      - ./nats-cluster.conf:/etc/nats/nats-cluster.conf:ro
+      - nats_data_3:/data
+      - nats_jwt_3:/etc/nats/jwt_cache
+    networks:
+      - nats
+
+  postgres:
+    image: postgres:latest
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD-postgres}
+      - POSTGRES_DB=${POSTGRES_DB-janus_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  localstack:
+    container_name: "${LOCALSTACK_DOCKER_NAME-localstack_main}"
+    image: localstack/localstack
+    ports:
+      - "127.0.0.1:4566:4566"            # LocalStack Gateway
+      - "127.0.0.1:4510-4559:4510-4559"  # external services port range
+    environment:
+      - DEBUG=${DEBUG:-0}
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:?}
+    volumes:
+      - "${LOCALSTACK_VOLUME_DIR:-./localstack_data}:/var/lib/localstack"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+
+volumes:
+    nats_data_1:
+    nats_data_2:
+    nats_data_3:
+    postgres_data:
+    nats_jwt_1:
+    nats_jwt_2:
+    nats_jwt_3:
+networks:
+    nats:
+      driver: bridge
