@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.sublime-workspace
+
+# Logs
+*.log
+
+# NATS data (Docker volumes)
+/data/
+
+# Compiled output
+dist/
+build/
+
+# Coverage
+coverage/
