@@ -1,0 +1,6 @@
+{
+    "name": "janus/php-example",
+    "require": {
+        "basis-company/nats": "^0.25"
+    }
+}

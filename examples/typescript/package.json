@@ -1,0 +1,12 @@
+{
+  "name": "janus-typescript-example",
+  "private": true,
+  "scripts": {
+    "start": "npx tsx index.ts"
+  },
+  "dependencies": {
+    "@nats-io/transport-node": "^3.3.1",
+    "@nats-io/jetstream": "^3.3.1",
+    "tsx": "^4.21.0"
+  }
+}
